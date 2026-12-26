@@ -1,0 +1,690 @@
+/* Theme: change these variables to give another restaurant its own look. */
+:root {
+  --night: #14213d;
+  --night-soft: #c3cce0;
+  --moon: #ffc83d;
+  --crust: #d98e2b;
+  --tomato: #c8321f;
+  --tomato-dark: #a52616;
+  --basil: #2c6e49;
+  --page: #eef1f6;
+  --surface: #ffffff;
+  --text: #1a2233;
+  --text-soft: #566079;
+  --line: #d5dbe7;
+
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.5 var(--font-body);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tomato);
+  outline-offset: 2px;
+}
+
+.hero :focus-visible,
+.footer :focus-visible,
+.admin-header :focus-visible {
+  outline-color: var(--moon);
+}
+
+/* Buttons and form fields */
+
+.button {
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--night);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--night);
+  font: 600 1rem/1.2 var(--font-body);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--night);
+  color: #fff;
+}
+
+.button-primary {
+  width: 100%;
+  min-height: 52px;
+  border-color: var(--tomato);
+  background: var(--tomato);
+  color: #fff;
+}
+
+.button-primary:hover {
+  border-color: var(--tomato-dark);
+  background: var(--tomato-dark);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button-on-dark {
+  border-color: var(--night-soft);
+  color: #fff;
+}
+
+.button-on-dark:hover {
+  background: #fff;
+  color: var(--night);
+}
+
+.button-link {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+label {
+  display: block;
+  margin: 1rem 0 0.3rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #7d879d;
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--tomato);
+}
+
+.field-error,
+.form-error {
+  color: var(--tomato-dark);
+}
+
+.field-error {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.form-error {
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius);
+  background: #fbe9e6;
+}
+
+form .button-primary {
+  margin-top: 1.25rem;
+}
+
+.form-note {
+  margin-top: 0.6rem;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--moon);
+  color: var(--night);
+  font-weight: 700;
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: 700 1.35rem/1 var(--font-body);
+  cursor: pointer;
+}
+
+.stepper button:hover:not(:disabled) {
+  background: rgb(20 33 61 / 12%);
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stepper output {
+  min-width: 1.6rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-message {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-height: 100vh;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+/* Customer page */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--night);
+  color: #fff;
+}
+
+.hero-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2.25rem 6.5rem 2.25rem 1.25rem;
+}
+
+.hero h1 {
+  margin: 0.4rem 0 0.75rem;
+  font-size: clamp(2.3rem, 9vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  overflow-wrap: normal;
+}
+
+.hero-tagline {
+  color: var(--moon);
+  font-weight: 600;
+}
+
+.hero-description {
+  max-width: 34rem;
+  color: var(--night-soft);
+}
+
+.hero-pickup {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+/* The flat side of the half moon points away from the text and is cut by the edge. */
+.half-moon {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  height: 11rem;
+  transform: translateY(-50%) scaleX(-1);
+}
+
+.shop,
+.footer-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.shop-menu {
+  min-width: 0;
+}
+
+.category-nav {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--page);
+  scrollbar-width: none;
+}
+
+.category-nav a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.category-nav a:hover {
+  background: var(--line);
+}
+
+.category {
+  padding: 1.75rem 1.25rem 0;
+}
+
+.category h2 {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.category-description {
+  color: var(--text-soft);
+}
+
+.category ul {
+  margin-top: 0.75rem;
+  border-top: 2px solid var(--night);
+}
+
+.product {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.product-text {
+  grid-row: span 2;
+  align-self: start;
+}
+
+.product h3 {
+  font-size: 1.15rem;
+}
+
+.product-text p {
+  margin-top: 0.2rem;
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+
+.product-price {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.product-action {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 7.25rem;
+}
+
+/* Follows the bottom of the screen while the menu is visible and stops above the cart. */
+.cart-bar {
+  position: sticky;
+  z-index: 1;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  margin: 1.25rem 0.75rem 0;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--tomato);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgb(20 33 61 / 30%);
+}
+
+.cart-bar-count {
+  margin-left: 0.4rem;
+  font-weight: 400;
+}
+
+.cart {
+  margin: 1.75rem 0.75rem;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.cart h2 {
+  font-size: 1.5rem;
+}
+
+.cart-empty {
+  margin-top: 0.5rem;
+  color: var(--text-soft);
+}
+
+.cart-lines li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-line-name {
+  font-weight: 600;
+}
+
+.cart-line-total,
+.order-lines li span:last-child {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-lines .stepper {
+  justify-self: start;
+}
+
+.cart-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+}
+
+.cart-total strong {
+  font: 800 1.5rem/1 var(--font-display);
+  white-space: nowrap;
+}
+
+.confirmation {
+  padding: 1.75rem 0.75rem;
+}
+
+.receipt {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.receipt-number {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--moon);
+  color: var(--night);
+  text-align: center;
+}
+
+.receipt-number span {
+  display: block;
+  font-weight: 600;
+}
+
+.receipt-number strong {
+  font: 800 4rem/1 var(--font-display);
+}
+
+.order-lines {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+
+.order-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+}
+
+.footer {
+  margin-top: 1rem;
+  background: var(--night);
+  color: var(--night-soft);
+}
+
+.footer-inner {
+  display: grid;
+  gap: 1.75rem;
+  padding: 2rem 1.25rem;
+}
+
+.footer h2 {
+  margin-bottom: 0.4rem;
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.footer address {
+  font-style: normal;
+}
+
+.footer dl div {
+  display: flex;
+  justify-content: space-between;
+  max-width: 16rem;
+}
+
+/* Staff page */
+
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 1rem;
+  background: var(--night);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 24rem;
+  padding: 1.75rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.login-card h1 {
+  font-size: 1.6rem;
+}
+
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--night);
+  color: #fff;
+}
+
+.admin-header h1 {
+  font-size: 1.4rem;
+}
+
+.admin-header p {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin {
+  padding: 1rem;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.admin-tabs button {
+  min-height: 48px;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: 600 1rem var(--font-body);
+  cursor: pointer;
+}
+
+.admin-tabs button:hover {
+  background: var(--line);
+}
+
+.admin-tabs button[aria-pressed='true'] {
+  background: var(--moon);
+  color: var(--night);
+}
+
+.admin-empty {
+  padding: 3rem 1rem;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+.tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.ticket {
+  padding: 1.1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.ticket-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+}
+
+.ticket-head h2 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ticket-head p {
+  color: var(--text-soft);
+  text-align: right;
+}
+
+.ticket-ready .ticket-head h2 {
+  color: var(--basil);
+}
+
+.ticket-customer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+.ticket .button-primary {
+  margin-top: 1rem;
+}
+
+@media (min-width: 60rem) {
+  .hero-inner {
+    padding-block: 3.5rem;
+  }
+
+  .half-moon {
+    right: max(0px, calc(50% - 36rem));
+    height: 19rem;
+  }
+
+  .shop {
+    display: grid;
+    grid-template-columns: 1fr 23rem;
+    align-items: start;
+    gap: 2rem;
+    padding: 0 1.25rem 2rem;
+  }
+
+  .category {
+    padding-inline: 0;
+  }
+
+  .category-nav {
+    margin-inline: -0.75rem;
+    padding-inline: 0;
+  }
+
+  .cart {
+    position: sticky;
+    top: 1.25rem;
+    max-height: calc(100vh - 2.5rem);
+    margin: 1.25rem 0 0;
+    overflow-y: auto;
+  }
+
+  .cart-bar {
+    display: none;
+  }
+
+  .footer-inner {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

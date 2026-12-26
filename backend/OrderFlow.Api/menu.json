@@ -1,0 +1,49 @@
+{
+  "categories": [
+    {
+      "slug": "klassiska-pizzor",
+      "name": "Klassiska pizzor",
+      "description": "Tomatsås, ost och oregano ingår alltid.",
+      "products": [
+        { "slug": "margherita", "name": "Margherita", "description": "Tomatsås, ost", "price": 100 },
+        { "slug": "vesuvio", "name": "Vesuvio", "description": "Tomatsås, ost, skinka", "price": 110 },
+        { "slug": "capricciosa", "name": "Capricciosa", "description": "Tomatsås, ost, skinka, champinjoner", "price": 115 },
+        { "slug": "hawaii", "name": "Hawaii", "description": "Tomatsås, ost, skinka, ananas", "price": 115 },
+        { "slug": "calzone", "name": "Calzone", "description": "Inbakad med tomatsås, ost, skinka", "price": 115 },
+        { "slug": "vegetariana", "name": "Vegetariana", "description": "Tomatsås, ost, champinjoner, lök, paprika, oliver, kronärtskocka", "price": 120 }
+      ]
+    },
+    {
+      "slug": "husets-specialer",
+      "name": "Husets specialer",
+      "description": "Favoriterna som stammisarna kommer tillbaka för.",
+      "products": [
+        { "slug": "halvmanen", "name": "Halvmånen", "description": "Halvinbakad med tomatsås, ost, oxfilé, champinjoner, lök, bearnaisesås", "price": 145 },
+        { "slug": "kebabpizza", "name": "Kebabpizza", "description": "Tomatsås, ost, kebabkött, lök, feferoni, kebabsås", "price": 130 },
+        { "slug": "quattro-stagioni", "name": "Quattro Stagioni", "description": "Tomatsås, ost, skinka, champinjoner, räkor, musslor, kronärtskocka", "price": 130 },
+        { "slug": "parma", "name": "Parma", "description": "Tomatsås, mozzarella, lufttorkad skinka, ruccola, körsbärstomater, parmesan", "price": 140 },
+        { "slug": "banana-curry", "name": "Banana Curry", "description": "Tomatsås, ost, kyckling, banan, jordnötter, curry", "price": 125 }
+      ]
+    },
+    {
+      "slug": "tillbehor",
+      "name": "Tillbehör",
+      "description": null,
+      "products": [
+        { "slug": "pizzasallad", "name": "Pizzasallad", "description": "Vitkål, paprika, oregano, vinäger", "price": 20 },
+        { "slug": "vitlokssas", "name": "Vitlökssås", "description": "Hemrörd, i burk", "price": 15 },
+        { "slug": "bearnaisesas", "name": "Bearnaisesås", "description": "I burk", "price": 15 }
+      ]
+    },
+    {
+      "slug": "drycker",
+      "name": "Drycker",
+      "description": null,
+      "products": [
+        { "slug": "lask-33", "name": "Läsk 33 cl", "description": "Cola, apelsin eller päron efter tillgång", "price": 20 },
+        { "slug": "lattol-33", "name": "Lättöl 33 cl", "description": "2,1 %", "price": 25 },
+        { "slug": "mineralvatten-33", "name": "Mineralvatten 33 cl", "description": "Naturell eller citron efter tillgång", "price": 20 }
+      ]
+    }
+  ]
+}
