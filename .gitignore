@@ -400,9 +400,8 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
-# VS Code files for those working on multiple tools
+# VS Code files for those working on multiple tools. settings.json is local and stays ignored.
 .vscode/*
-!.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
@@ -429,6 +428,33 @@ FodyWeavers.xsd
 .env
 .env.*
 !.env.example
+
+# Local configuration and private keys
+secrets.json
+appsettings.[Ll]ocal.json
+appsettings.*.[Ll]ocal.json
+*.pem
+*.key
+
+# Local databases and dumps. Other .sql files can be versioned.
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+*dump*.sql
+*backup*.sql
+
+# Terraform state, which can contain secrets
+*.tfstate
+*.tfstate.*
+
+# Local editor, tool and operating system files
+.idea/
+.DS_Store
+.claude/settings.local.json
 
 # Frontend
 node_modules/
