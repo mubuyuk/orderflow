@@ -80,7 +80,7 @@ public partial class OrderService(OrderFlowDbContext db, TimeProvider clock)
 
         if (!PhoneNumberPattern().IsMatch(request.PhoneNumber?.Trim() ?? ""))
         {
-            errors["phoneNumber"] = ["Ange ett giltigt telefonnummer, till exempel 070-123 45 67."];
+            errors["phoneNumber"] = ["Ange ett giltigt telefonnummer, till exempel 070-174 06 05."];
         }
 
         var items = request.Items;
