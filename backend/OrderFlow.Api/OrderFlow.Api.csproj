@@ -13,4 +13,24 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
   </ItemGroup>
 
+  <!-- Local configuration can contain secrets, so it is never published. MSBuild ignores case, so this covers .Local too. -->
+  <ItemGroup>
+    <Content Update="appsettings.local.json;appsettings.*.local.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <!-- Runs only on publish, so build and test do not need Node.js. -->
+  <Target Name="PublishFrontend" BeforeTargets="ComputeResolvedFilesToPublishList">
+    <PropertyGroup>
+      <FrontendDir>$(MSBuildProjectDirectory)/../../frontend/</FrontendDir>
+    </PropertyGroup>
+    <Exec Command="npm ci" WorkingDirectory="$(FrontendDir)" />
+    <Exec Command="npm run build" WorkingDirectory="$(FrontendDir)" />
+    <ItemGroup>
+      <FrontendFile Include="$(FrontendDir)dist/**/*" />
+      <ResolvedFileToPublish Include="@(FrontendFile)"
+                             RelativePath="wwwroot/%(RecursiveDir)%(Filename)%(Extension)"
+                             CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
 </Project>

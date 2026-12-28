@@ -12,7 +12,8 @@ security and operations, so prefer simple, readable code over advanced architect
 
 ## Architecture
 
-One monolithic backend, one separate frontend, one installation per restaurant.
+One monolithic backend, one frontend, one installation per restaurant. Vite serves the frontend in development. When
+published, the backend serves it from `wwwroot`.
 
 - `backend/OrderFlow.Api/Domain`: entities. `Order.Create` calculates the total
 - `backend/OrderFlow.Api/Services`: `OrderService` (validation and order logic), contracts, restaurant options
@@ -31,6 +32,8 @@ One monolithic backend, one separate frontend, one installation per restaurant.
 - Every account is a staff account. Adding customer accounts would require roles or policies first.
 - `menu.json` is the source of truth for the menu and is matched by `slug`. The restaurant profile is in
   `appsettings.json`. Neither belongs in code.
+- Only `/` and `/admin` return the frontend. Do not add a catch-all fallback, because unknown `/api` routes must return
+  404. Map new pages explicitly in `Program.cs` and add them to `FrontendHostingTests`.
 - No secrets in the repository. Use `.env` for Compose and .NET User Secrets for the backend.
 - Use only fictional customer data, for example phone number 070-174 06 05.
 - Code and identifiers are in English. All text shown to users is in Swedish.
@@ -55,6 +58,8 @@ npm run dev --prefix frontend                     # App on http://localhost:5173
 dotnet test                                       # Requires Docker
 npm run build --prefix frontend                   # Type-check and build
 npm run lint --prefix frontend
+
+dotnet publish backend/OrderFlow.Api -c Release -o ./publish    # Backend and frontend. Requires Node.js
 
 dotnet tool restore
 dotnet ef migrations add <Name> --project backend/OrderFlow.Api --output-dir Data/Migrations

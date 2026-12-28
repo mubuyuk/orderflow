@@ -147,6 +147,21 @@ npm run build --prefix frontend
 npm run lint --prefix frontend
 ```
 
+## Publishing
+
+Stop the frontend development server first, because publishing reinstalls the frontend packages.
+
+```powershell
+dotnet publish backend/OrderFlow.Api -c Release -o ./publish
+```
+
+This requires Node.js and builds the frontend into `publish/wwwroot`. The published application serves both the frontend
+and the API, and needs only the ASP.NET Core 10 runtime. Start it from inside the `publish` folder with
+`dotnet OrderFlow.Api.dll`.
+
+Outside development mode, User Secrets are not loaded, so set the connection string with the environment variable
+`ConnectionStrings__OrderFlow`. Login requires HTTPS.
+
 ## Troubleshooting
 
 - **`fail: ... __EFMigrationsHistory` on first start:** Harmless. EF Core looks for the migration history before the
