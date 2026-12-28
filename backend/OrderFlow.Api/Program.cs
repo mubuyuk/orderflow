@@ -53,6 +53,15 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 
+// The published application serves the frontend from wwwroot. In development, Vite serves it instead.
+// no-cache makes browsers revalidate, so they pick up a new version right after a deployment.
+var frontendFiles = new StaticFileOptions
+{
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache"
+};
+app.UseDefaultFiles();
+app.UseStaticFiles(frontendFiles);
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -60,6 +69,9 @@ app.UseRateLimiter();
 app.MapPublicEndpoints();
 app.MapAuthEndpoints();
 app.MapAdminEndpoints();
+
+// Only the staff page needs a route. A catch-all fallback would answer unknown API routes with HTML.
+app.MapFallbackToFile("/admin", "index.html", frontendFiles);
 
 await app.RunAsync();
 return 0;

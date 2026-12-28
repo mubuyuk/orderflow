@@ -18,11 +18,17 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     // Generated per test run, so no password is stored in the repository.
     public static readonly string StaffPassword = Guid.NewGuid().ToString("N");
 
+    public const string FrontendHtml = "<!doctype html><title>Test frontend</title>";
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
+
+    // Stands in for the built frontend, so the tests do not need Node.js.
+    private readonly DirectoryInfo _webRoot = Directory.CreateTempSubdirectory("orderflow-tests-");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        builder.UseWebRoot(_webRoot.FullName);
         builder.UseSetting("ConnectionStrings:OrderFlow", _postgres.GetConnectionString());
         builder.UseSetting("RateLimiting:LoginPerMinute", "1000");
         builder.UseSetting("RateLimiting:OrdersPerMinute", "1000");
@@ -30,6 +36,7 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public async Task InitializeAsync()
     {
+        await File.WriteAllTextAsync(Path.Combine(_webRoot.FullName, "index.html"), FrontendHtml);
         await _postgres.StartAsync();
         await using var scope = Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
@@ -41,6 +48,7 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await base.DisposeAsync();
         await _postgres.DisposeAsync();
+        _webRoot.Delete(recursive: true);
     }
 
     public async Task<T> QueryAsync<T>(Func<OrderFlowDbContext, Task<T>> query)
