@@ -2,6 +2,7 @@ using System.Data.Common;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using OrderFlow.Api.Data;
 using OrderFlow.Api.Domain;
 
 namespace OrderFlow.Api.Tests;
@@ -10,6 +11,18 @@ namespace OrderFlow.Api.Tests;
 [Collection(ApiCollection.Name)]
 public class DatabaseTests(ApiFixture api)
 {
+    [Fact]
+    public async Task Tests_run_against_the_selected_database()
+    {
+        var (sql, product) = ApiFixture.DatabaseProvider == DatabaseSetup.SqlServer
+            ? ("SELECT @@VERSION AS \"Value\"", "Microsoft SQL Server")
+            : ("SELECT version() AS \"Value\"", "PostgreSQL");
+
+        var version = await api.QueryAsync(db => db.Database.SqlQueryRaw<string>(sql).SingleAsync());
+
+        Assert.StartsWith(product, version);
+    }
+
     [Fact]
     public async Task All_migrations_are_applied_and_match_the_model()
     {
