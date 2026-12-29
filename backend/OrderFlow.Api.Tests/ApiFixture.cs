@@ -2,8 +2,10 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using OrderFlow.Api.Data;
+using OrderFlow.Api.Domain;
 using OrderFlow.Api.Endpoints;
 using OrderFlow.Api.Security;
 using Testcontainers.PostgreSql;
@@ -19,6 +21,11 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     public static readonly string StaffPassword = Guid.NewGuid().ToString("N");
 
     public const string FrontendHtml = "<!doctype html><title>Test frontend</title>";
+
+    public const string FirstOrderSlug = "margherita";
+
+    /// <summary>The number of the very first order in the empty database.</summary>
+    public int FirstOrderNumber { get; private set; }
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
@@ -42,6 +49,13 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
         var result = await users.CreateAsync(new IdentityUser(StaffUsername), StaffPassword);
         Assert.True(result.Succeeded);
+
+        var db = scope.ServiceProvider.GetRequiredService<OrderFlowDbContext>();
+        var product = await db.Products.SingleAsync(p => p.Slug == FirstOrderSlug);
+        var order = Order.Create("Test Testsson", "070-174 06 05", [(product, 1)], DateTimeOffset.UtcNow);
+        db.Orders.Add(order);
+        await db.SaveChangesAsync();
+        FirstOrderNumber = order.Id;
     }
 
     async Task IAsyncLifetime.DisposeAsync()
