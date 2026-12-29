@@ -3,8 +3,9 @@
 OrderFlow is an ordering system for restaurants, focused on pickup. Customers order from the menu in the browser and pay
 when they collect the food. Staff log in to see incoming orders and mark them as ready.
 
-The backend is built with ASP.NET Core (.NET 10), EF Core and PostgreSQL, and the frontend with React, TypeScript and
-Vite. The user interface is in Swedish, and the example restaurant, Pizzeria Halvmånen, is fictional.
+The backend is built with ASP.NET Core (.NET 10) and EF Core, and the frontend with React, TypeScript and Vite. Data is
+stored in PostgreSQL (default) or SQL Server, including Azure SQL Database. The user interface is in Swedish, and the example
+restaurant, Pizzeria Halvmånen, is fictional.
 
 ## Features
 
@@ -22,7 +23,8 @@ Vite. The user interface is in Swedish, and the example restaurant, Pizzeria Hal
 
 ## Getting Started
 
-For local development, PostgreSQL runs in Docker. The backend and frontend run directly on your computer.
+For local development, the database runs in Docker. The backend and frontend run directly on your computer. The steps
+below use PostgreSQL. To use SQL Server instead, complete them first and then see [Using SQL Server](#using-sql-server).
 
 The instructions are written for Windows 11 and PowerShell. Run all commands from the repository root.
 
@@ -90,14 +92,53 @@ The API listens on `http://localhost:5080`, and Vite forwards requests under `/a
 
 Stop the servers with Ctrl+C and the database with `docker compose down`. The data is kept in a Docker volume.
 
+### Using SQL Server
+
+SQL Server is an alternative to PostgreSQL. Each installation uses one database, chosen at startup. Switching does not
+move any data, so each database has its own orders and staff accounts. The container needs an x64 computer and at least
+2 GB of memory, and its Developer edition is only licensed for development and testing.
+
+**1. Create a password.** SQL Server requires upper case, lower case and digits, so `Aa1` is added.
+
+```powershell
+$sqlPassword = [guid]::NewGuid().ToString('N') + 'Aa1'
+$settings = @(Get-Content .env | Where-Object { $_ -notmatch '^MSSQL_SA_PASSWORD=' })
+$settings + "MSSQL_SA_PASSWORD=$sqlPassword" | Set-Content .env
+dotnet user-secrets set "ConnectionStrings:OrderFlowSqlServer" "Server=127.0.0.1,1433;Database=orderflow;User ID=sa;Password=$sqlPassword;TrustServerCertificate=True" --project backend/OrderFlow.Api
+```
+
+Use `127.0.0.1` rather than `localhost`, which can time out because the container only listens on IPv4.
+`TrustServerCertificate=True` is only for the local container. Never use it against Azure.
+
+**2. Start SQL Server.** PostgreSQL does not have to run.
+
+```powershell
+docker compose up -d --wait sqlserver
+```
+
+**3. Select it, create a staff account and start the backend.** The setting applies to the current PowerShell window.
+
+```powershell
+$env:Database__Provider = 'SqlServer'
+dotnet run --project backend/OrderFlow.Api -- create-staff personal
+dotnet run --project backend/OrderFlow.Api
+```
+
+Go back to PostgreSQL with `Remove-Item Env:Database__Provider`. Stop SQL Server with `docker compose stop sqlserver`.
+
 ## Configuration
 
 | What | Where |
 | --- | --- |
+| Database: `PostgreSql` (default) or `SqlServer` | `Database:Provider`, or the environment variable `Database__Provider` |
+| Connection string for PostgreSQL | `ConnectionStrings:OrderFlow` in User Secrets |
+| Connection string for SQL Server and Azure SQL | `ConnectionStrings:OrderFlowSqlServer` in User Secrets |
 | Restaurant details, opening hours and estimated pickup time | `Restaurant` in `backend/OrderFlow.Api/appsettings.json` |
 | Categories, products and prices | `backend/OrderFlow.Api/menu.json` |
 | Colors and fonts | The variables at the top of `frontend/src/index.css` |
 | Symbol | `frontend/src/HalfMoon.tsx` and `frontend/public/favicon.svg` |
+
+The backend does not start if the provider is unknown or its connection string is missing.
 
 Restart the backend after changing either JSON file. In development mode, the menu in the database is then updated from
 `menu.json`, and any changes made directly in the menu tables are overwritten.
@@ -120,32 +161,53 @@ The application is set up for local development and has not been prepared for pr
 Existing migrations are applied automatically when the backend starts in development mode.
 In other environments, this is controlled by `Database:InitializeOnStartup`, which is disabled by default.
 
-When you change the data model, create a new migration with a descriptive name that reflects the change.
-For example, `AddOrderNotes` would be appropriate after adding a notes field to the `Order` entity.
+PostgreSQL and SQL Server have separate migrations, in `Data/Migrations` and `Data/Migrations/SqlServer`. **Every change
+to the data model needs one migration for each**, with the same descriptive name. For example, `AddOrderNotes` would be
+appropriate after adding a notes field to the `Order` entity.
 
 ```powershell
 dotnet tool restore
-dotnet ef migrations add AddOrderNotes --project backend/OrderFlow.Api --output-dir Data/Migrations
+dotnet ef migrations add AddOrderNotes --project backend/OrderFlow.Api --context OrderFlowDbContext --output-dir Data/Migrations -- --Database:Provider PostgreSql
+dotnet ef migrations add AddOrderNotes --project backend/OrderFlow.Api --context SqlServerOrderFlowDbContext --output-dir Data/Migrations/SqlServer -- --Database:Provider SqlServer
 ```
+
+The commands need the connection string of the selected database in User Secrets, but do not connect to it. Review both
+migrations and run the tests against both databases. A test fails if a migration is missing. Never edit a migration that
+has already been applied.
 
 To apply pending migrations manually:
 
 ```powershell
-dotnet ef database update --project backend/OrderFlow.Api
+dotnet ef database update --project backend/OrderFlow.Api --context OrderFlowDbContext -- --Database:Provider PostgreSql
+dotnet ef database update --project backend/OrderFlow.Api --context SqlServerOrderFlowDbContext -- --Database:Provider SqlServer
 ```
+
+Order numbers start at 1001 and are unique, but both databases can skip numbers, for example after a restart.
 
 ## Testing
 
-The backend tests use xUnit. Integration tests run against a temporary PostgreSQL container started by Testcontainers,
+The backend tests use xUnit. Integration tests run against a temporary database container started by Testcontainers,
 so Docker Desktop must be running. Your local database is not affected.
 
 Stop the backend first, because the running process locks the build output on Windows.
 
 ```powershell
-dotnet test
+dotnet test                              # PostgreSQL
+$env:TEST_DATABASE = 'SqlServer'
+dotnet test                              # The same tests against SQL Server
+Remove-Item Env:TEST_DATABASE
+
 npm run build --prefix frontend
 npm run lint --prefix frontend
 ```
+
+## Continuous Integration
+
+GitHub Actions runs three jobs for pull requests and pushes to `main`. All of them must pass before merging.
+
+- **Backend** builds the solution and runs the tests against PostgreSQL and then SQL Server.
+- **Frontend** runs lint and build.
+- **Publish** publishes the application, checks its contents and saves it as the artifact `orderflow-web` for 7 days.
 
 ## Publishing
 
@@ -159,8 +221,13 @@ This requires Node.js and builds the frontend into `publish/wwwroot`. The publis
 and the API, and needs only the ASP.NET Core 10 runtime. Start it from inside the `publish` folder with
 `dotnet OrderFlow.Api.dll`.
 
-Outside development mode, User Secrets are not loaded, so set the connection string with the environment variable
-`ConnectionStrings__OrderFlow`. Login requires HTTPS.
+The same published application works with both databases. Outside development mode, User Secrets are not loaded, so use
+environment variables. Login requires HTTPS.
+
+| Database | `Database__Provider` | Connection string |
+| --- | --- | --- |
+| PostgreSQL | `PostgreSql` (default) | `ConnectionStrings__OrderFlow` |
+| SQL Server or Azure SQL | `SqlServer` | `ConnectionStrings__OrderFlowSqlServer` |
 
 ## Troubleshooting
 
@@ -168,6 +235,10 @@ Outside development mode, User Secrets are not loaded, so set the connection str
   table exists.
 - **`password authentication failed`:** The password in User Secrets does not match the one the database was created
   with. Changing `.env` does not update an existing database. To start over, run `docker compose down -v` and repeat the
-  [first-time setup](#first-time-setup). **This deletes all local orders and accounts.**
+  [first-time setup](#first-time-setup). **This deletes all local orders and accounts
+  in both PostgreSQL and SQL Server.**
 - **Port 5432 is in use:** Change `POSTGRES_PORT` in `.env` and `Port` in the connection string in User Secrets.
+- **SQL Server stops right after it starts:** `MSSQL_SA_PASSWORD` in `.env` is missing or too weak. See
+  `docker compose logs sqlserver`.
+- **Port 1433 is in use:** Change `MSSQL_PORT` in `.env` and the port in the connection string in User Secrets.
 - **Login fails with the correct password:** The account may be locked. Wait five minutes and try again.
