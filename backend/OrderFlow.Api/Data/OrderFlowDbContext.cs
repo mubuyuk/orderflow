@@ -5,9 +5,20 @@ using OrderFlow.Api.Domain;
 
 namespace OrderFlow.Api.Data;
 
-public class OrderFlowDbContext(DbContextOptions<OrderFlowDbContext> options)
-    : IdentityUserContext<IdentityUser>(options)
+/// <summary>
+/// The data model for all databases, and the context used for PostgreSQL.
+/// <see cref="SqlServerOrderFlowDbContext"/> adds what is specific to SQL Server.
+/// </summary>
+public class OrderFlowDbContext : IdentityUserContext<IdentityUser>
 {
+    public OrderFlowDbContext(DbContextOptions<OrderFlowDbContext> options) : base(options)
+    {
+    }
+
+    protected OrderFlowDbContext(DbContextOptions options) : base(options)
+    {
+    }
+
     public DbSet<MenuCategory> MenuCategories => Set<MenuCategory>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Order> Orders => Set<Order>();
@@ -41,7 +52,12 @@ public class OrderFlowDbContext(DbContextOptions<OrderFlowDbContext> options)
         builder.Entity<Order>(order =>
         {
             // Order numbers start at 1001 so that the first orders look like ordinary order numbers.
-            order.Property(o => o.Id).HasIdentityOptions(startValue: 1001);
+            // SqlServerOrderFlowDbContext does the same for SQL Server.
+            if (Database.IsNpgsql())
+            {
+                order.Property(o => o.Id).HasIdentityOptions(startValue: 1001);
+            }
+
             order.Property(o => o.CustomerName).HasMaxLength(100);
             order.Property(o => o.PhoneNumber).HasMaxLength(20);
             order.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);

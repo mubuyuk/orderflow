@@ -7,17 +7,7 @@ using OrderFlow.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<OrderFlowDbContext>((services, options) =>
-{
-    var connectionString = services.GetRequiredService<IConfiguration>().GetConnectionString("OrderFlow");
-    if (string.IsNullOrWhiteSpace(connectionString))
-    {
-        throw new InvalidOperationException(
-            "Connection string 'ConnectionStrings:OrderFlow' is missing. See README.md for how to set it with User Secrets.");
-    }
-
-    options.UseNpgsql(connectionString);
-});
+builder.AddOrderFlowDatabase();
 builder.Services.AddOptions<RestaurantOptions>()
     .BindConfiguration(RestaurantOptions.SectionName)
     .ValidateDataAnnotations()

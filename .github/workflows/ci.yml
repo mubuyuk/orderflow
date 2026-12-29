@@ -31,8 +31,15 @@ jobs:
       - name: Build
         run: dotnet build OrderFlow.slnx --configuration Release --no-restore
 
-      - name: Run tests
+      - name: Run tests against PostgreSQL
         run: dotnet test OrderFlow.slnx --configuration Release --no-build
+        env:
+          TEST_DATABASE: PostgreSql
+
+      - name: Run tests against SQL Server
+        run: dotnet test OrderFlow.slnx --configuration Release --no-build
+        env:
+          TEST_DATABASE: SqlServer
 
   frontend:
     name: Frontend
@@ -95,6 +102,11 @@ jobs:
           test -f publish/appsettings.json
           test -f publish/menu.json
           test -f publish/wwwroot/index.html
+
+          # The same artifact supports both databases.
+          test -f publish/Npgsql.EntityFrameworkCore.PostgreSQL.dll
+          test -f publish/Microsoft.EntityFrameworkCore.SqlServer.dll
+          test -f publish/runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll
 
           compgen -G "publish/wwwroot/assets/*.js" > /dev/null
           compgen -G "publish/wwwroot/assets/*.css" > /dev/null

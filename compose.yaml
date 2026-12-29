@@ -18,5 +18,28 @@ services:
       timeout: 3s
       retries: 10
 
+  # Optional alternative to PostgreSQL. Only starts when asked for: docker compose up -d --wait sqlserver
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-CU11-ubuntu-24.04
+    profiles: [sqlserver]
+    environment:
+      ACCEPT_EULA: "Y"
+      # Free, but only licensed for development and testing.
+      MSSQL_PID: Developer
+      # Must not be required with ":?", because Compose would then demand it for PostgreSQL too.
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-}
+    ports:
+      # Only reachable from this computer.
+      - "127.0.0.1:${MSSQL_PORT:-1433}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=$$MSSQL_SA_PASSWORD /opt/mssql-tools18/bin/sqlcmd -C -b -U sa -Q 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
 volumes:
   postgres-data:
+  sqlserver-data:
