@@ -22,6 +22,7 @@ public class DatabaseSetupTests
 
     [Theory]
     [InlineData("PostgreSql", "OrderFlow", "Host=example", typeof(OrderFlowDbContext), "Npgsql.EntityFrameworkCore.PostgreSQL")]
+    [InlineData("SqlServer", "OrderFlowSqlServer", "Server=example", typeof(SqlServerOrderFlowDbContext), "Microsoft.EntityFrameworkCore.SqlServer")]
     public void Provider_setting_selects_the_database(
         string provider, string connectionName, string connectionString, Type contextType, string efProvider)
     {
@@ -51,6 +52,7 @@ public class DatabaseSetupTests
 
     [Theory]
     [InlineData("PostgreSql", "ConnectionStrings:OrderFlow'")]
+    [InlineData("SqlServer", "ConnectionStrings:OrderFlowSqlServer'")]
     public void Missing_connection_string_is_rejected(string provider, string expectedInMessage)
     {
         var builder = Builder(("Database:Provider", provider));
